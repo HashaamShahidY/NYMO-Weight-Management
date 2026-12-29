@@ -223,6 +223,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .step-detail b{display:block;color:#fff;font-size:20px;margin-bottom:4px}
 .step-detail p{font-size:17px}
 .step-detail .who{margin-left:auto}
+/* Without JavaScript the steps cannot be picked, so show them all */
+@media (scripting:none){.step-detail[hidden]{display:flex!important}}
 .on-dark .pill-info,.panel .pill-info{background:color-mix(in srgb,var(--on-dark) 14%,transparent);color:var(--on-dark)}
 .on-dark .screen .pill-info{background:var(--primary-soft);color:var(--primary)}
 .on-dark .screen .link-arrow{color:var(--primary)}
@@ -412,7 +414,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* ---------- cookie banner ---------- */
 .cookie{position:fixed;left:16px;right:16px;bottom:16px;z-index:180;max-width:560px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 80px -20px rgba(14,34,54,.45);padding:22px;display:none}
-.cookie.show{display:block}
+.cookie.show,.ask .cookie{display:block}
 .cookie b{display:block;color:var(--navy);font-size:18px;margin-bottom:6px}
 .cookie p{font-size:15.5px}
 .cookie .btn-row{margin-top:16px}

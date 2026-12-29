@@ -108,7 +108,7 @@ const wavePath = (pts: [number, number][]) => pts.map(([x, y], i) => {
 const z2: CSSProperties = { position: "relative", zIndex: 2 };
 
 export function Stepper({ start = 0, withCta = true, pale = false }: { start?: number; withCta?: boolean; pale?: boolean }) {
-  const pts = wavePts(WORKFLOW.length), d = wavePath(pts), w = WORKFLOW[start];
+  const pts = wavePts(WORKFLOW.length), d = wavePath(pts);
   return (
     <section className={`sec${pale ? " sec-pale" : ""}`} aria-labelledby="wf-h"><div className="wrap">
       <div className="panel on-dark reveal" data-stepper="">
@@ -125,14 +125,19 @@ export function Stepper({ start = 0, withCta = true, pale = false }: { start?: n
           <ol role="tablist" aria-label="Clinic workflow steps">
             {WORKFLOW.map((s, i) => (
               <li key={s[0]} role="presentation" style={vars({ "--x": `${pts[i][0]}%`, "--y": `${pts[i][1]}%` })}>
-                <button type="button" role="tab" id={`wf-${i}`} aria-controls="wf-panel" aria-selected={i === start} tabIndex={i === start ? 0 : -1}
-                  data-title={s[0]} data-text={s[1]} data-who={s[2]}><span className="dot">{pad(i + 1)}</span>{s[0]}</button>
+                <button type="button" role="tab" id={`wf-${i}`} aria-controls={`wf-panel-${i}`} aria-selected={i === start} tabIndex={i === start ? 0 : -1}
+                  data-title={s[0]}><span className="dot">{pad(i + 1)}</span>{s[0]}</button>
               </li>
             ))}
           </ol>
         </div>
-        <div className="step-detail" id="wf-panel" role="tabpanel" aria-live="polite" style={z2}>
-          <span className="n">0{start + 1}</span><div><b>{w[0]}</b><p>{w[1]}</p></div><span className="pill who">{w[2]}</span>
+        {/* Every step's wording is in the page, so search and AI crawlers can read all of it (brief: AI search) */}
+        <div aria-live="polite" style={z2}>
+          {WORKFLOW.map((s, i) => (
+            <div key={s[0]} className="step-detail" id={`wf-panel-${i}`} role="tabpanel" aria-labelledby={`wf-${i}`} hidden={i !== start}>
+              <span className="n">{pad(i + 1)}</span><div><b>{s[0]}</b><p>{s[1]}</p></div><span className="pill who">{s[2]}</span>
+            </div>
+          ))}
         </div>
         {withCta ? <div className="btn-row" style={{ marginTop: 32, ...z2 }}><a className="btn btn-white" href="/book-a-demo/">Book a Demo<Icon name="arrow" /></a></div> : null}
       </div>

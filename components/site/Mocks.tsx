@@ -129,8 +129,8 @@ export function PlatformHub() {
 /* ---------------- 4. Clinic dashboard + report ---------------- */
 const DASH: [string, [string, string, string][]][] = [
   ["Appointments", [["09:20", "Martin Doyle", "First consultation, video"], ["10:00", "Farah Siddiqui", "Review, room 2"], ["10:40", "Lewis Carter", "First consultation, video"], ["11:30", "Ruth Pearson", "Review, video"]]],
-  ["Checks to confirm", [["Today", PATIENT, "Weight, evidence received"], ["Today", "Joan Whitfield", "Photo ID, clearer copy asked for"], ["Yesterday", "Lewis Carter", "Height"]]],
-  ["Reviews due", [["Today", "Farah Siddiqui", "Booked, 10:00"], ["2 days late", "Tom Ashby", "Reminder sent"], ["6 days late", "Nadia Karim", "Call planned"]]],
+  ["Checks to confirm", [["Today", "Grace Holt", "Weight, evidence received"], ["Today", "Joan Whitfield", "Photo ID, clearer copy asked for"], ["Yesterday", "Lewis Carter", "Height"]]],
+  ["Reviews due", [["Today", "Farah Siddiqui", "Booked, 10:00"], ["3 days late", "Tom Ashby", "Reminder sent"], ["6 days late", "Nadia Karim", "Call planned"]]],
   ["Payments to check", [["Today", "Colin Reeve", "Card expired"]]],
 ];
 export function Dashboard() {
@@ -297,7 +297,7 @@ export function DosesScreen() {
 const CHECKINS: { d: string; w: string; fx: string; say: string; next: string }[] = [
   { d: "25 Mar", w: "96.4 kg, logged by patient", fx: "Mild sickness, week two", say: "It passed after a few days.", next: "Read by J. Okoye. No action needed." },
   { d: "22 Apr", w: "96.0 kg, logged by patient", fx: "None reported", say: "Sleeping better. Busy at work.", next: "Read by J. Okoye. No action needed." },
-  { d: "27 Apr", w: "Not logged", fx: "Sickness on several days", say: "I have not felt right since Friday.", next: "Dr Whitlock called the same day. Next order held." },
+  { d: "27 Apr", w: "Not logged", fx: "Sickness on several days", say: "I have not felt right since Friday.", next: "J. Okoye called the same day. Dr Whitlock then held the next order." },
   { d: "20 May", w: "96.2 kg, logged by patient", fx: "None reported", say: "Much better, thank you.", next: "Dr Whitlock to decide what happens next." },
 ];
 export function CheckinsScreen() {
@@ -319,7 +319,7 @@ export function CheckinsScreen() {
   );
 }
 const DUE: [string, string, string, Tone, string, string][] = [
-  [PATIENT, "Side effect reported today", "Needs a prescriber", "warn", "c", "Check-in"], ["Tom Ashby", "2 days late", "Overdue", "warn", "o", "Four-week review"],
+  [PATIENT, "Side effect reported today", "Needs a prescriber", "warn", "c", "Check-in"], ["Tom Ashby", "3 days late", "Overdue", "warn", "o", "Four-week review"],
   ["Farah Siddiqui", "Today, 10:00", "Booked", "ok", "d", "Three-month review"], ["Ruth Pearson", "Due 18 May", "Due soon", "info", "d", "Four-week review"], ["Nadia Karim", "6 days late", "Overdue", "warn", "o", "Check-in"],
 ];
 export function ReviewsScreen() {
@@ -380,7 +380,7 @@ export function BillingScreen() {
         <div className="mb-3">
           <div><span>Plan</span><b>Monthly care</b><small>Reviews, messages and support</small><span className="pill pill-ok" data-mb-state="">Active</span></div>
           <div><span>Next payment</span><b data-mb-pay="">3 May</b><small data-mb-paynote="">Monthly, by card</small></div>
-          <div className="warn"><span>Next review</span><b>Was due 28 April</b><small>Reminder sent twice</small><Pill tone="warn">Overdue</Pill></div>
+          <div className="warn"><span>Next review</span><b>Was due 24 April</b><small>Reminder sent twice</small><Pill tone="warn">Overdue</Pill></div>
         </div>
         <p className="flag"><Icon name="alert" /><span data-mb-msg="">This plan renews before the overdue review. Pause it until the review is done?</span></p>
         <div className="scr-foot"><button type="button" className="mini-btn" data-mb-toggle="" aria-pressed="false">Pause the plan</button><span className="scr-sub">Reason recorded: review overdue</span></div>
@@ -439,7 +439,7 @@ export function Portal() {
           <div className="chat"><p className="me"><b>You</b>I felt sick on Tuesday. Should I mention it at my review?</p><p><b>Jo, nurse</b>Thank you for telling us. Please add it here now, so {DR} can read it today.</p></div>
           <button type="button" className="mini-btn ph-btn" data-do="Sent. A clinician will read this today."><Icon name="alert" /><span>Report a side effect</span></button>
           <p className="done-msg" role="status" hidden><Icon name="check" /><span></span></p>
-          <div className="ph-card"><div className="ph-label">Your order</div><b className="ph-appt">With the pharmacy</b><span className="scr-sub">We will tell you when it is sent</span></div>
+          <div className="ph-card"><div className="ph-label">Your next order</div><b className="ph-appt">After your review</b><span className="scr-sub">{DR} decides first</span></div>
         </div>
       </Phone>
     </div>
