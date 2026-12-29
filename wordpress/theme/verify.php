@@ -249,7 +249,7 @@ function nymo_verify_start(WP_REST_Request $request) {
 	}
 	if ($kind === 'email') {
 		$code = (string) wp_rand(100000, 999999);
-		$body = "Your code is $code\n\nEnter it on the NYMO Men’s Health website to finish your request. It lasts 10 minutes.\n\nIf you did not ask for this, you can ignore this email.";
+		$body = "Your code is $code\n\nEnter it on the NYMO Weight Management website to finish your request. It lasts 10 minutes.\n\nIf you did not ask for this, you can ignore this email.";
 		set_transient('nymo_c_' . md5($to), array('hash' => wp_hash($to . '|' . $code), 'tries' => 0, 'until' => time() + 600), 600);
 		if (wp_mail($to, $code . ' is your NYMO code', $body)) {
 			return nymo_verify_reply(200, array('ok' => true));
