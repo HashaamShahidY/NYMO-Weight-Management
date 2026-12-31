@@ -117,5 +117,6 @@ in one place for every site.
 - Screens use made-up patients, say so, and never name a medicine. No falling charts: weights stay steady.
 - Photographs show people as people. No scales, tape measures, food, pens, pills, cropped bodies or before and after.
 - Approve, decline and ask for more are equal choices. The prescriber decides, never the software or the AI.
-- The demo form says it is for healthcare businesses only.
+- The demo form has no highlighted note (NYMO, 31 December 2026). That the site is not a service for
+  patients is in the footer and terms.
 - "Works with" shows each company’s own logo.

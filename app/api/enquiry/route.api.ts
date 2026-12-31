@@ -1,19 +1,23 @@
-import { readBody, reply } from "@/lib/server/request";
+import { hasLink } from "@/lib/core/contact";
+import { solved } from "@/lib/server/captcha";
+import { checkContact } from "@/lib/server/contact";
 import { sendLead } from "@/lib/server/lead";
-import { checkContact, passesOk, verified } from "@/lib/server/verify";
+import { readBody, reply } from "@/lib/server/request";
 
 /**
  * Receives the finished form. Everything is checked again here, so skipping the browser checks gets
- * nobody past the codes. Then it goes to the sales sheet: see lib/server/lead.ts.
+ * nobody past them. Then it goes to the sales sheet: see lib/server/lead.ts.
  */
 export async function POST(req: Request) {
   const b = await readBody(req, "enquiry", 10);
   if (b instanceof Response) return b;
   const name = (b.name ?? "").trim().slice(0, 120), business = (b.business ?? "").trim().slice(0, 160);
   if (name.length < 2 || business.length < 2) return reply(400, { ok: false, error: "invalid" });
-  const r = await checkContact(b.phone ?? "", b.email ?? "");
-  if ("errors" in r) return reply(400, { ok: false, errors: r.errors });
-  if (!passesOk(r.contact, b.phone_pass ?? "", b.email_pass ?? "")) return reply(403, { ok: false, error: "not_verified" });
+  if (hasLink(name) || hasLink(business)) return reply(400, { ok: false, errors: { [hasLink(name) ? "name" : "business"]: "link" } });
+  const c = await checkContact({ phone: b.phone ?? "", email: b.email ?? "" });
+  if ("errors" in c) return reply(400, { ok: false, errors: c.errors });
+  // extra_details is a box people cannot see: only a program fills it in
+  if (b.extra_details || !solved(b.captcha ?? "")) return reply(403, { ok: false, error: "captcha" });
 
   const to = process.env.NYMO_ENQUIRY_URL;
   if (!to) {
@@ -22,11 +26,9 @@ export async function POST(req: Request) {
     return process.env.VERCEL ? reply(503, { ok: false, error: "unavailable" }) : reply(200, { ok: true, delivered: false });
   }
   const get = (k: string, max: number) => (b[k] ?? "").replace(/\s+/g, " ").trim().slice(0, max);
-  const v = verified();
   const sent = await sendLead(to, {
-    name, business, phone: r.contact.phone, email: r.contact.email,
+    name, business, phone: c.phone, email: c.email,
     intent: get("intent", 10), page: get("source_page", 200), button: get("source_button", 80), plan: get("package", 300), campaign: get("campaign", 300),
-    phoneChecked: v.phone, emailChecked: v.email,
   });
   return sent ? reply(200, { ok: true, delivered: true }) : reply(502, { ok: false, error: "unavailable" });
 }

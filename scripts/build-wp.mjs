@@ -37,7 +37,7 @@ const env = {
   NEXT_PUBLIC_SITE_ORIGIN: ORIGIN,
   NEXT_PUBLIC_ASSET_BASE: `/wp-content/themes/${SLUG}`,
   NEXT_PUBLIC_FORM_ENDPOINT: "/wp-json/nymo/v1/enquiry",
-  NEXT_PUBLIC_VERIFY_BASE: "/wp-json/nymo/v1/verify/",
+  NEXT_PUBLIC_FORM_CHECKS: "/wp-json/nymo/v1/form/",
 };
 const r = spawnSync("npx next build", { stdio: "inherit", env, shell: true });
 if (r.status !== 0) process.exit(r.status ?? 1);
@@ -57,7 +57,7 @@ for (const file of walk(OUT)) {
   else if (/\.(html|txt|xml)$/.test(rel)) { copy(file, join(THEME, "pages", rel)); if (rel.endsWith(".html")) pages++; }
   else copy(file, join(THEME, rel)); // photos and icons
 }
-for (const n of ["style.css", "functions.php", "verify.php", "seo.php", "index.php", "readme.txt", "screenshot.jpg"]) {
+for (const n of ["style.css", "functions.php", "form-checks.php", "seo.php", "index.php", "readme.txt", "screenshot.jpg"]) {
   if (existsSync(join(SRC, n))) copy(join(SRC, n), join(THEME, n));
 }
 // The theme swaps this address for the WordPress site's own where it safely can

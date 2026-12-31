@@ -6,7 +6,7 @@ import { pageMeta } from "@/lib/site/meta";
 const intro = "What personal information this website collects, why we need it, and the choices you have.";
 export const metadata = pageMeta({ path: "/privacy-policy/", title: "Privacy policy | NYMO Weight Management", description: "How Nymo Health Ltd collects, uses and protects the personal information you give on the NYMO Weight Management website, and your rights." });
 
-// Describes what the code really does. If the form, the codes or analytics change, change this too.
+// Describes what the code really does. If the form, its checks or analytics change, change this too.
 const SECTIONS: LegalSection[] = [
   { id: "who-we-are", h: "Who we are", body: <>
     <p>{SITE.name} is a product of {SITE.company} (&ldquo;NYMO&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;). We are registered in England and Wales, company number {SITE.companyNo}.</p>
@@ -24,7 +24,7 @@ const SECTIONS: LegalSection[] = [
       <li>the page and button you used, the type of request, and any plan you chose on the pricing page</li>
       <li>the advert or campaign that brought you here, if the link you followed included it.</li>
     </ul>
-    <p><b>When we check your phone or email:</b> we may send you a one-time code. We record that the code was entered correctly.</p>
+    <p><b>When you fill in the form:</b> we check that the telephone number is a real UK format and that the email address can receive email. The &ldquo;I am not a robot&rdquo; box runs on this website itself. It does not use an outside company, set cookies or follow you.</p>
     <p><b>When you visit:</b> our hosting provider&rsquo;s systems handle technical details such as your IP address, browser type and the pages requested. We also use IP addresses to limit repeated form requests.</p>
     <p><b>With your permission only:</b> information about how you use the site, such as page visits, phone number clicks and form errors. See our <A href="/cookie-policy/">cookie policy</A>.</p>
     <p>If you call us, we will also have the details you give us on the call.</p>
@@ -36,7 +36,7 @@ const SECTIONS: LegalSection[] = [
   { id: "why-we-use-it", h: "Why we use it, and our legal reason", body: <>
     <ul>
       <li><b>To reply to you, arrange a demo or prepare a quote.</b> Our legal reason is legitimate interests: answering the request you made, or taking steps you asked for before a contract.</li>
-      <li><b>To check that a phone number or email address is yours.</b> Legitimate interests: preventing false enquiries and avoiding contact with the wrong person.</li>
+      <li><b>To check that contact details are correct and that a request comes from a person.</b> Legitimate interests: preventing spam and avoiding contact with the wrong person.</li>
       <li><b>To keep the website secure and working.</b> Legitimate interests: protecting our site and the people who use it.</li>
       <li><b>To understand how the site is used and improve it.</b> Consent: we only do this if you accept analytics, and you can change your mind at any time.</li>
       <li><b>To meet the law.</b> Legal obligation: for example, if a regulator or court requires it.</li>
@@ -48,11 +48,10 @@ const SECTIONS: LegalSection[] = [
     <p>We do not sell your personal information. We share it only with:</p>
     <ul>
       <li>the NYMO team that handles enquiries</li>
-      <li>companies that provide services to us, such as website hosting, email, recording enquiries, and sending one-time codes by text, WhatsApp, phone call or email. They receive only what they need to do that work</li>
+      <li>companies that provide services to us, such as website hosting, email and recording enquiries. They receive only what they need to do that work</li>
       <li>professional advisers, regulators, courts or the police, where the law requires or allows it</li>
       <li>a new owner, if our business or part of it is sold.</li>
     </ul>
-    <p>If you choose to receive a code by WhatsApp, WhatsApp also handles your number under its own privacy policy.</p>
   </> },
   { id: "outside-the-uk", h: "Information outside the UK", body: <>
     <p>Some of our service providers may handle information outside the UK. When they do, we make sure it has the protection UK law requires, such as UK adequacy regulations or an approved international data transfer agreement.</p>
@@ -60,7 +59,6 @@ const SECTIONS: LegalSection[] = [
   { id: "how-long-we-keep-it", h: "How long we keep it", body: <>
     <ul>
       <li><b>Enquiries:</b> for as long as we need to reply and follow up. If you become a customer, we keep them with your account.</li>
-      <li><b>One-time codes:</b> each code stops working after 10 minutes.</li>
       <li><b>Your cookie choice:</b> on your own device, until you clear it or change it.</li>
     </ul>
     <p>We may keep some information for longer if the law requires it, or to deal with a complaint or legal claim.</p>
@@ -94,5 +92,5 @@ const SECTIONS: LegalSection[] = [
 ];
 
 export default function Privacy() {
-  return <LegalPage path="/privacy-policy/" h1="Privacy policy" intro={intro} updated="28 December 2026" sections={SECTIONS} />;
+  return <LegalPage path="/privacy-policy/" h1="Privacy policy" intro={intro} updated="31 December 2026" sections={SECTIONS} />;
 }

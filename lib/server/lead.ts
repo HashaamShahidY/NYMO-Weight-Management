@@ -7,7 +7,7 @@
  * The address is a secret (anyone who has it can write to the sheet) and this repository is public,
  * so it lives in the NYMO_ENQUIRY_URL environment variable, never in the code.
  */
-export type Lead = { name: string; business: string; phone: string; email: string; intent: string; page: string; button: string; plan: string; campaign: string; phoneChecked: boolean; emailChecked: boolean };
+export type Lead = { name: string; business: string; phone: string; email: string; intent: string; page: string; button: string; plan: string; campaign: string };
 
 const WHAT: Record<string, string> = { demo: "Demo request", quote: "Quote request", speak: "Call-back request" };
 
@@ -17,7 +17,6 @@ const text = (v: string) => v.replace(/^[\s=+\-@]+/, "");
 const phone = (e164: string) => { const n = "0" + e164.slice(3), at = n.startsWith("07") ? 5 : 4; return n.slice(0, at) + " " + n.slice(at); };
 
 export function leadFields(l: Lead): Record<string, string> {
-  const yes = (v: boolean) => (v ? "checked with a code" : "not checked with a code");
   return {
     name: text(l.name),
     email: /^[=+\-@]/.test(l.email) ? "'" + l.email : l.email,
@@ -29,7 +28,6 @@ export function leadFields(l: Lead): Record<string, string> {
       `Page: ${l.page || "unknown"}`,
       `Button: ${l.button || "Direct"}`,
       l.campaign && `Campaign: ${l.campaign}`,
-      `Phone ${yes(l.phoneChecked)}, email ${yes(l.emailChecked)}`,
     ].filter(Boolean).join(" | "),
     leadSource: "Nymo Weight Management",
   };

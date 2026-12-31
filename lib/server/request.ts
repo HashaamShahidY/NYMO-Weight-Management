@@ -4,7 +4,7 @@ export type Body = Record<string, string>;
 const hits = new Map<string, { n: number; until: number }>();
 /**
  * Slows down one visitor hammering a route. Kept in memory, so it is per server instance: a first
- * line only. Twilio's own limits (5 codes per number every 10 minutes) and Fraud Guard sit behind it.
+ * line only. The "I am not a robot" check (lib/server/captcha.ts) sits behind it.
  */
 function limited(req: Request, name: string, max: number): boolean {
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "local";

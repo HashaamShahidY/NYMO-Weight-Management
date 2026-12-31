@@ -25,23 +25,22 @@ npm run start      # serve the production build
 npm run check:words # after a build: tests the wording rules below on every page
 ```
 
-## Phone and email checks on the demo form
+## Checks on the demo form
 
-- **Format** (always on): UK numbers only, premium and 084/087/070 numbers refused, email format,
-  a domain that can receive email, and "Did you mean gmail.com?". Rules: `lib/core/contact.ts`.
-- **Codes** (a second step after the four fields): text, WhatsApp or phone call, and email. On
-  Vercel they are off until these are set in Settings > Environment Variables, then redeploy:
+Nobody enters a code. The form checks these while people type, and the server checks them again:
 
-| Variable | Value |
-|---|---|
-| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` | from the Twilio console |
-| `TWILIO_VERIFY_SERVICE_SID` | the Verify service (starts `VA`) |
-| `NYMO_VERIFY_CHANNELS` | any of `sms,whatsapp,call,email` (default `sms,call`) |
-| `NYMO_ENQUIRY_URL` | the Make webhook that fills the Nymo Sales Database sheet. Secret: see below |
+- **Phone:** real UK numbers only. Premium, 084/087/070, example and made-up numbers are refused.
+- **Email:** format, a domain that receives email, no throwaway inboxes or example addresses, and
+  "Did you mean gmail.com?". Rules: `lib/core/contact.ts` and `lib/server/contact.ts`.
+- **"I am not a robot":** a captcha that runs on this site (`lib/core/captcha.js`,
+  `lib/server/captcha.ts`): no outside account, keys, cookies or tracking. The browser solves a small
+  signed puzzle, and each answer works once, for 15 minutes. There is also a hidden trap field, a limit
+  on requests from one address, and web links are refused in the name fields.
 
-`whatsapp` needs an approved WhatsApp business sender on the Verify service; `email` needs a
-SendGrid account linked to it. In Twilio, allow the United Kingdom only and keep Fraud Guard on.
-In WordPress the theme emails codes itself; Twilio goes in Settings > NYMO verification.
+These checks cannot prove that a number or mailbox belongs to the person: only a code could.
+
+On Vercel, set `NYMO_ENQUIRY_URL` (the Make webhook that fills the Nymo Sales Database sheet) in
+Settings > Environment Variables, then redeploy. It is a secret: see below.
 
 **Sales sheet.** Each finished enquiry is a form-encoded POST with `name`, `email`, `phone`,
 `businessName`, `notes` and `leadSource` (always `Nymo Weight Management`), the names NYMO's other sites use.
@@ -49,8 +48,8 @@ Anyone with the webhook address can write to the sheet and this repository is pu
 commit it: set it in Vercel, and in `.env.webhook.local` (`NYMO_ENQUIRY_URL=...`, ignored by git) for
 the WordPress build. In WordPress it can be changed in Settings > General.
 
-The server checks everything again (`app/api/`, or `wordpress/theme/verify.php`), and an enquiry
-without valid codes is refused. `npm run build:wp` overwrites `.next`: run `npm run build` again
+The server checks everything again (`app/api/`, or `wordpress/theme/form-checks.php`), and an enquiry
+without a valid robot check is refused. `npm run build:wp` overwrites `.next`: run `npm run build` again
 before `npm run start`.
 
 ## WordPress theme

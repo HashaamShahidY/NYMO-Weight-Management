@@ -40,8 +40,8 @@ const NYMO_TYPES = array(
 	'ico'  => 'image/x-icon',
 );
 
-// Phone and email checks for the Book a Demo form
-require __DIR__ . '/verify.php';
+// Phone, email and robot checks for the Book a Demo form
+require __DIR__ . '/form-checks.php';
 // Page titles, descriptions and structured data, managed with Yoast SEO
 require __DIR__ . '/seo.php';
 
@@ -285,11 +285,12 @@ function nymo_enquiry(WP_REST_Request $request) {
 		return new WP_REST_Response(array('ok' => false, 'error' => 'invalid') + (isset($c['errors']) ? array('errors' => $c['errors']) : array()), 400);
 	}
 	$d['email'] = $c['email'];
-	// Codes, when they are switched on: each needs the pass that nymo_verify_check() gave
-	$phone_on = (bool) nymo_phone_ways();
-	$email_on = $c['emailCode'];
-	if (($phone_on && !nymo_pass_ok('phone', $c['phone'], $field('phone_pass', 100))) || ($email_on && !nymo_pass_ok('email', $c['email'], $field('email_pass', 100)))) {
-		return new WP_REST_Response(array('ok' => false, 'error' => 'not_verified'), 403);
+	if (nymo_has_link($d['name']) || nymo_has_link($d['business'])) {
+		return new WP_REST_Response(array('ok' => false, 'errors' => array(nymo_has_link($d['name']) ? 'name' : 'business' => 'link')), 400);
+	}
+	// extra_details is a box people cannot see: only a program fills it in
+	if ($field('extra_details') !== '' || !nymo_captcha_solved($field('captcha', 100))) {
+		return new WP_REST_Response(array('ok' => false, 'error' => 'captcha'), 403);
 	}
 	// At most 5 enquiries an hour from one address
 	$ip   = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : '';
@@ -307,8 +308,8 @@ function nymo_enquiry(WP_REST_Request $request) {
 		'',
 		'Name: ' . $d['name'],
 		'Business: ' . $d['business'],
-		'Telephone: ' . $d['phone'] . ($phone_on ? ' (checked with a code)' : ' (not checked with a code)'),
-		'Email: ' . $d['email'] . ($email_on ? ' (checked with a code)' : ' (not checked with a code)'),
+		'Telephone: ' . $d['phone'],
+		'Email: ' . $d['email'],
 		'',
 		'Sent from page: ' . ($d['page'] !== '' ? $d['page'] : '(unknown)'),
 		'Button: ' . ($d['button'] !== '' ? $d['button'] : 'Direct'),
@@ -330,7 +331,7 @@ function nymo_enquiry(WP_REST_Request $request) {
 	), true);
 
 	// Add it to the sales sheet. A failure never stops the visitor: the copy above and the email still have it
-	$sheet = nymo_send_lead($d, $c['phone'], $phone_on, $email_on);
+	$sheet = nymo_send_lead($d, $c['phone']);
 	if ($sheet !== '') {
 		$body .= "\n\n" . $sheet;
 		if (!is_wp_error($saved)) {
@@ -361,7 +362,7 @@ function nymo_webhook() {
  * form-encoded POST with the sheet's own field names. Same as lib/server/lead.ts in the Next.js
  * project (change both together). Returns '' when sent or switched off, or what went wrong.
  */
-function nymo_send_lead($d, $e164, $phone_on, $email_on) {
+function nymo_send_lead($d, $e164) {
 	$url = nymo_webhook();
 	if ($url === '') {
 		return '';
@@ -372,9 +373,6 @@ function nymo_send_lead($d, $e164, $phone_on, $email_on) {
 	};
 	$n     = '0' . substr($e164, 3);
 	$at    = strpos($n, '07') === 0 ? 5 : 4; // the space stops the sheet dropping the first 0
-	$yes   = function ($v) {
-		return $v ? 'checked with a code' : 'not checked with a code';
-	};
 	$what  = array('demo' => 'Demo request', 'quote' => 'Quote request', 'speak' => 'Call-back request');
 	$notes = array_filter(array(
 		$what[$d['intent']],
@@ -382,7 +380,6 @@ function nymo_send_lead($d, $e164, $phone_on, $email_on) {
 		'Page: ' . ($d['page'] !== '' ? $d['page'] : 'unknown'),
 		'Button: ' . ($d['button'] !== '' ? $d['button'] : 'Direct'),
 		$d['campaign'] !== '' ? 'Campaign: ' . $d['campaign'] : '',
-		'Phone ' . $yes($phone_on) . ', email ' . $yes($email_on),
 	));
 	$r = wp_safe_remote_post($url, array(
 		'timeout'     => 12,
